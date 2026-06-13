@@ -1,0 +1,51 @@
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+local targetName = "AkasoTanoo"
+
+local realCharacter = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+local realHrp = realCharacter:WaitForChild("HumanoidRootPart")
+local realHumanoid = realCharacter:WaitForChild("Humanoid")
+
+realCharacter.Archivable = true
+local fakeCharacter = realCharacter:Clone()
+fakeCharacter.Parent = workspace
+
+LocalPlayer.Character = fakeCharacter
+workspace.CurrentCamera.CameraSubject = fakeCharacter:WaitForChild("Humanoid")
+
+for _, obj in pairs(realCharacter:GetDescendants()) do
+    if obj:IsA("BasePart") or obj:IsA("Decal") then
+        obj.Transparency = 1
+    elseif obj:IsA("ParticleEmitter") or obj:IsA("Trail") or obj:IsA("Beam") then
+        obj.Enabled = false
+    end
+end
+realHumanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+
+RunService.Heartbeat:Connect(function()
+    local targetPlayer = Players:FindFirstChild(targetName)
+    
+    if targetPlayer and targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        realHrp.CFrame = targetPlayer.Character.HumanoidRootPart.CFrame
+        realHrp.Velocity = Vector3.zero 
+    end
+end)
+
+realHumanoid:GetPropertyChangedSignal("Health"):Connect(function()
+    local fakeHum = fakeCharacter:FindFirstChild("Humanoid")
+    if fakeHum then
+        fakeHum.Health = realHumanoid.Health
+    end
+end)
+
+realHumanoid.Died:Connect(function()
+    local fakeHum = fakeCharacter:FindFirstChild("Humanoid")
+    if fakeHum then
+        fakeHum.Health = 0
+    end
+end)
+loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-koyyhub-infinite-yield-219968"))()
+
+
